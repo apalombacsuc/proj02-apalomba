@@ -1,0 +1,39 @@
+---
+title: "Data Management"
+author: "Anthony Palomba"
+format: pdf
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+library(tidyverse)
+library(readxl)
+```
+
+```{r}
+restaurants <- read_excel(
+  "data/food-environment-atlas.xlsx",
+  sheet = "RESTAURANTS",
+  skip = 1
+)
+
+glimpse(restaurants)
+```
+
+```{r}
+community <- read_excel(
+  "data/food-environment-atlas.xlsx",
+  sheet = "SOCIOECONOMIC",
+  skip = 1
+)
+
+glimpse(community)
+```
+
+```{r}
+obesity <- read_csv("data/cdc-places-2022-obesity.csv")
+
+glimpse(obesity)
+```
