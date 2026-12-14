@@ -1,0 +1,38 @@
+---
+title: "Fast Food Availability and Adult Obesity"
+author: "Anthony Palomba"
+format:
+  pdf:
+    echo: false
+  html:
+    echo: true
+execute:
+  warning: false
+  message: false
+---
+
+
+```{r}
+library(tidyverse)
+
+analysis_data <- read_csv("data/analysis_data.csv")
+```
+
+# Introduction
+
+# Data source
+
+# Data preparation
+
+# Analysis methods
+
+# Results
+
+# Conclusion
+
+# Recommendations
+
+# Limitations
+
+# Ethics and privacy
+
