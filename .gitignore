@@ -51,3 +51,6 @@ rsconnect/
 
 # data folder
 data/
+
+/.quarto/
+**/*.quarto_ipynb

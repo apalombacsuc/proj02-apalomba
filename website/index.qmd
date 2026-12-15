@@ -1,0 +1,84 @@
+---
+title: "Fast Food Availability and Adult Obesity"
+author: "Anthony Palomba"
+---
+
+```{r}
+#| include: false
+library(tidyverse)
+
+analysis_data <- read_csv("../data/analysis_data.csv")
+```
+
+## The problem
+
+Local public health departments need to decide where to focus community outreach and investigate barriers to healthy eating.
+
+**Research question:** Across U.S. counties, is fast-food availability associated with adult obesity rates?
+
+I expected counties with more fast-food restaurants per 1,000 residents to have higher obesity rates.
+
+## The data
+
+- 2,664 counties with complete data
+- Restaurant and obesity measures describe 2020
+- Restaurant and community data came from the USDA
+- Obesity estimates came from CDC PLACES
+
+Sources: [USDA Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/data-access-and-documentation-downloads) and [CDC PLACES](https://data.cdc.gov/d/duw2-7jbt).
+
+## Finding 1: The relationship was weak and negative
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+
+ggplot(
+  analysis_data,
+  aes(x = fast_food_per_1000, y = obesity_rate)
+) +
+  geom_point(alpha = 0.15, size = 0.8) +
+  geom_smooth(method = "lm", se = FALSE, color = "blue") +
+  coord_cartesian(xlim = c(0, 1.5)) +
+  labs(
+    x = "Fast-food restaurants per 1,000 residents",
+    y = "Adult obesity rate (%)",
+    caption = "Zoomed view. Trend line uses all counties."
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+The correlation was **-0.17**, showing a weak negative relationship. This differed from my original expectation.
+
+Counties with similar fast-food availability still had widely different obesity rates. This does not mean fast food prevents obesity.
+
+## Finding 2: County characteristics matter
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4.5
+
+ggplot(analysis_data, aes(x = metro_status, y = obesity_rate)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(
+    x = "Metro status",
+    y = "Adult obesity rate (%)"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+Nonmetro counties generally had higher obesity rates in this unadjusted comparison, but the groups overlapped considerably.
+
+Adding income and metro status to the regression increased the variation explained from **2.8% to 44.1% in the training data**.
+
+## Recommendation
+
+Public health departments should consider income and other community needs alongside restaurant availability.
+
+**Fast-food availability alone is a limited indicator of county obesity rates.**
+
+## One limitation
+
+Missing data excluded **480 counties**. Nonmetro counties were excluded more often than metro counties: **21.2% compared with 4.8%**.
+
+This means the final sample represents metro counties more completely.

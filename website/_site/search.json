@@ -1,0 +1,51 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Fast Food Availability and Adult Obesity",
+    "section": "",
+    "text": "Local public health departments need to decide where to focus community outreach and investigate barriers to healthy eating.\nResearch question: Across U.S. counties, is fast-food availability associated with adult obesity rates?\nI expected counties with more fast-food restaurants per 1,000 residents to have higher obesity rates."
+  },
+  {
+    "objectID": "index.html#the-problem",
+    "href": "index.html#the-problem",
+    "title": "Fast Food Availability and Adult Obesity",
+    "section": "",
+    "text": "Local public health departments need to decide where to focus community outreach and investigate barriers to healthy eating.\nResearch question: Across U.S. counties, is fast-food availability associated with adult obesity rates?\nI expected counties with more fast-food restaurants per 1,000 residents to have higher obesity rates."
+  },
+  {
+    "objectID": "index.html#the-data",
+    "href": "index.html#the-data",
+    "title": "Fast Food Availability and Adult Obesity",
+    "section": "The data",
+    "text": "The data\n\n2,664 counties with complete data\nRestaurant and obesity measures describe 2020\nRestaurant and community data came from the USDA\nObesity estimates came from CDC PLACES\n\nSources: USDA Food Environment Atlas and CDC PLACES."
+  },
+  {
+    "objectID": "index.html#finding-1-the-relationship-was-weak-and-negative",
+    "href": "index.html#finding-1-the-relationship-was-weak-and-negative",
+    "title": "Fast Food Availability and Adult Obesity",
+    "section": "Finding 1: The relationship was weak and negative",
+    "text": "Finding 1: The relationship was weak and negative\n\n\n\n\n\n\n\n\n\nThe correlation was -0.17, showing a weak negative relationship. This differed from my original expectation.\nCounties with similar fast-food availability still had widely different obesity rates. This does not mean fast food prevents obesity."
+  },
+  {
+    "objectID": "index.html#finding-2-county-characteristics-matter",
+    "href": "index.html#finding-2-county-characteristics-matter",
+    "title": "Fast Food Availability and Adult Obesity",
+    "section": "Finding 2: County characteristics matter",
+    "text": "Finding 2: County characteristics matter\n\n\n\n\n\n\n\n\n\nNonmetro counties generally had higher obesity rates in this unadjusted comparison, but the groups overlapped considerably.\nAdding income and metro status to the regression increased the variation explained from 2.8% to 44.1% in the training data."
+  },
+  {
+    "objectID": "index.html#recommendation",
+    "href": "index.html#recommendation",
+    "title": "Fast Food Availability and Adult Obesity",
+    "section": "Recommendation",
+    "text": "Recommendation\nPublic health departments should consider income and other community needs alongside restaurant availability.\nFast-food availability alone is a limited indicator of county obesity rates."
+  },
+  {
+    "objectID": "index.html#one-limitation",
+    "href": "index.html#one-limitation",
+    "title": "Fast Food Availability and Adult Obesity",
+    "section": "One limitation",
+    "text": "One limitation\nMissing data excluded 480 counties. Nonmetro counties were excluded more often than metro counties: 21.2% compared with 4.8%.\nThis means the final sample represents metro counties more completely."
+  }
+]
