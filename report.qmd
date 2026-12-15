@@ -1,0 +1,266 @@
+---
+title: "Fast Food Availability and Adult Obesity"
+author: "Anthony Palomba"
+format:
+  pdf:
+    echo: false
+  html:
+    echo: true
+execute:
+  warning: false
+  message: false
+---
+
+
+```{r}
+library(tidyverse)
+library(gtsummary)
+library(tidymodels)
+
+analysis_data <- read_csv("data/analysis_data.csv")
+```
+
+# Introduction
+Local health departments are responsible for determining potential barriers to healthy eating. They also must decide if problems are severe enough to pursue community outreach. Investigating differences in obesity rates between counties could help make decisions about their approach to policymaking.  
+
+This project examines whether counties with more fast food restaurants relative to their population have higher adult obesity rates. The project also investigates income and metropolitan status which may impact differences between counties.
+
+The goal for this project is to determine whether restaurant availability provides useful information for community assessments. This analysis only examines an association and does not establish causation.
+
+Research question: Across U.S. counties, is the number of fast-food restaurants per 1000 residents in 2020 associated with the adult obesity rate in 2020?
+
+# Data source
+I downloaded data from two government sources: USDA Food Environment Atlas and CDC PLACES. Together, these provide information about fast-food availability, obesity rates, and county characteristics. 
+
+## USDA Food Environment Atlas
+
+I downloaded an Excel workbook from the USDA Food Environment Atlas. I used the restaurant and community worksheets. Each row in these worksheets represents a county or county equivalent (ex: Louisiana parishes)
+
+The restaurant counts originally came from the Census Bureau’s County Business Patterns. The fast-food category includes limited-service restaurants, where customers generally order and pay before eating. It includes more than just large fast-food chains. The file provides county restaurant counts and restaurants per 1,000 residents. It does not contain individual restaurant names or addresses.
+
+The community worksheet includes median household income, poverty rates, metropolitan status, and the percentage of residents aged 65 or older. The USDA brings these measures together to help people study food access and community conditions. Its documentation identifies the original sources and explains how the measures were created.
+
+## CDC PLACES
+
+I downloaded a CSV file containing county obesity estimates from the CDC’s PLACES 2022 release. Although the release is labeled 2022, the obesity estimates describe 2020. The measure estimates the percentage of adults age 18 or older with obesity.
+
+The CDC uses BRFSS health survey answers and information from the Census Bureau and American Community Survey to produce these estimates. Statistical models estimate county obesity rates rather than directly measuring every resident. These estimates help communities understand local health needs and plan public health programs.
+
+The original file contains both crude and age-adjusted obesity rates, so each county appears more than once. Crude rates describe the county’s population as it is. Age-adjusted rates account for differences in age between counties, making comparisons easier.
+
+## Combining the sources
+
+Both sources include county FIPS codes, which identify counties and allow their information to be joined. The combined dataset has one row per county.
+
+The restaurant and obesity measures describe 2020. Income and poverty measures are labeled 2021, metro status 2023, and age information 2020. These differences mean the variables do not all describe exactly the same time period.
+
+Sources: [USDA Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/data-access-and-documentation-downloads) and [CDC PLACES 2022 release](https://data.cdc.gov/d/duw2-7jbt).
+
+# Data preparation
+
+I kept the variables needed for the analysis and gave them clearer names. I changed metro status into “Metro” and “Nonmetro” categories and replaced missing-value codes with NA.
+
+For obesity, I kept only the 2020 age-adjusted estimates. I joined the three tables using county FIPS codes, producing 3,144 rows and nine columns.
+
+I removed counties missing any of the six analysis variables. This left 2,664 counties and excluded 480, or 15.3%. Most missing values were in restaurant availability.
+
+Nonmetro counties were excluded more often than metro counties: 21.2% compared with 4.8%. This may affect how well the results represent nonmetro counties.
+
+I saved the cleaned data as analysis_data.csv for use in this report.
+
+# Analysis methods
+
+I used a summary table, histograms, scatterplots, correlation, and boxplots to describe the variables and their relationships.
+
+I fitted simple linear regression using obesity rate as the response and fast food availability as the predictor. I then added median household income and metro status in a multiple linear regression.
+
+Both models used the same 80% of counties. I evaluated their fit using R-squared and residual plots.
+
+# Results
+## Summary table
+
+```{r}
+analysis_data |>
+  select(
+    obesity_rate, fast_food_per_1000, median_income,
+    poverty_rate, metro_status, older_adult_pct
+  ) |>
+  tbl_summary(
+    label = list(
+      obesity_rate ~ "Adult obesity (%)",
+      fast_food_per_1000 ~ "Fast-food restaurants per 1,000 residents",
+      median_income ~ "Median household income ($)",
+      poverty_rate ~ "Poverty rate (%)",
+      metro_status ~ "Metro status",
+      older_adult_pct ~ "Residents age 65+ (%)"
+    ),
+    digits = list(fast_food_per_1000 ~ 2)
+  )
+```
+The analysis included 2,664 counties. The median obesity rate was 36.7%, with the middle half of counties between 33.6% and 39.2%. Median fast-food availability was 0.65 restaurants per 1,000 residents.
+
+The median county household income was $57,070, the median poverty rate was 13.6%, and the median percentage of residents age 65 or older was 19.4%. Nonmetro counties made up 58% of the sample, while metro counties made up 42%.
+
+## Distribution of obesity rates
+
+```{r}
+ggplot(analysis_data, aes(x = obesity_rate)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(
+    x = "Adult obesity rate (%)",
+    y = "Number of counties"
+  ) +
+  theme_minimal()
+```
+Most counties had obesity rates between about 30% and 45%. The distribution has one main peak near 37%–39%, with a longer tail toward lower obesity rates.
+
+## Distribution of fast-food availability
+
+```{r}
+ggplot(analysis_data, aes(x = fast_food_per_1000)) +
+  geom_histogram(bins = 30, fill = "steelblue", color = "white") +
+  labs(
+    x = "Fast-food restaurants per 1,000 residents",
+    y = "Number of counties"
+  ) +
+  theme_minimal()
+```
+Fast-food availability is strongly right-skewed. Most counties had fewer than one fast-food restaurant per 1,000 residents, while a few had much higher rates. These extreme values stretch the horizontal axis.
+
+```{r}
+#| include: false
+analysis_data |>
+  arrange(desc(fast_food_per_1000)) |>
+  select(state, county, fast_food_per_1000) |>
+  slice_head(n = 5)
+```
+
+## Fast-food availability and obesity
+
+```{r}
+ggplot(
+  analysis_data,
+  aes(x = fast_food_per_1000, y = obesity_rate)
+) +
+  geom_point(alpha = 0.3) +
+  geom_smooth(method = "lm", se = FALSE, color = "blue") +
+  labs(
+    x = "Fast-food restaurants per 1,000 residents",
+    y = "Adult obesity rate (%)"
+  ) +
+  theme_minimal()
+```
+## Zoomed version:
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4.5
+
+ggplot(
+  analysis_data,
+  aes(x = fast_food_per_1000, y = obesity_rate)
+) +
+  geom_point(alpha = 0.15, size = 0.8) +
+  geom_smooth(method = "lm", se = FALSE, color = "blue") +
+  coord_cartesian(xlim = c(0, 1.5)) +
+  labs(
+    x = "Fast-food restaurants per 1,000 residents",
+    y = "Adult obesity rate (%)",
+    caption = "Zoomed view. Trend line uses all counties."
+  ) +
+  theme_minimal()
+```
+The scatterplot suggests a weak negative relationship between fast-food availability and obesity rates. Counties with similar fast-food availability still had widely different obesity rates.
+
+```{r}
+#| include: false
+cor(
+  analysis_data$fast_food_per_1000,
+  analysis_data$obesity_rate
+)
+```
+The correlation is approximately -0.17, also indicating a weak negative relationship. Counties with more fast-food restaurants per 1,000 residents tended to have slightly lower obesity rates. This does not show that fast-food availability causes lower obesity rates.
+
+## Obesity rates by metro status
+
+```{r}
+#| echo: false
+ggplot(analysis_data, aes(x = metro_status, y = obesity_rate)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(
+    x = "Metro status",
+    y = "Adult obesity rate (%)"
+  ) +
+  theme_minimal()
+```
+Nonmetro counties generally had higher obesity rates than metro counties. However, the groups overlapped considerably, and both included counties with unusually high or low rates.
+
+## Simple linear regression
+
+```{r}
+set.seed(123)
+county_split <- initial_split(analysis_data, prop = 0.8)
+
+train_data <- training(county_split)
+test_data <- testing(county_split)
+
+simple_model <- lm(
+  obesity_rate ~ fast_food_per_1000,
+  data = train_data
+)
+```
+
+Each additional fast-food restaurant per 1,000 residents was associated with an estimated 2.64 percentage-point lower obesity rate. The relationship was statistically significant (p < 0.001), but the model explained only 2.8% of the variation in obesity rates. Fast-food availability alone therefore explained little of the differences between counties.
+
+## Multiple linear regression
+
+```{r}
+multiple_model <- lm(
+  obesity_rate ~ fast_food_per_1000 + median_income + metro_status,
+  data = train_data
+)
+```
+
+After accounting for income and metro status, each additional fast-food restaurant per 1,000 residents was associated with a 1.62 percentage-point lower obesity rate.
+
+A $10,000 increase in median household income was associated with a 2.02 percentage-point lower obesity rate. Nonmetro counties had an estimated obesity rate 0.55 percentage points lower than metro counties when the other predictors were held constant.
+
+The model explained 44.1% of the variation in training-set obesity rates, compared with 2.8% for the simple model.
+
+## Model checks
+
+```{r}
+model_check <- tibble(
+  predicted = fitted(multiple_model),
+  residual = residuals(multiple_model)
+)
+
+ggplot(model_check, aes(x = predicted, y = residual)) +
+  geom_point(alpha = 0.2) +
+  geom_hline(yintercept = 0, color = "blue") +
+  labs(
+    x = "Predicted obesity rate (%)",
+    y = "Residual (percentage points)"
+  ) +
+  theme_minimal()
+```
+The residuals were generally centered around zero, but their spread was uneven and some counties had large prediction errors. The model did not fit all counties equally well.
+
+# Conclusion
+Across 2,664 U.S. counties, fast-food availability had a weak negative association with adult obesity rates. This differed from my original expectation that counties with more fast food restaurants per 1,000 residents would have higher obesity rates, even if a weak positive association.
+
+The negative association remained after accounting for median household income and metro status. Adding income and metro status increased the variation explained by the model from 2.8% to 44.1% in the training data.
+
+Overall, fast food availability alone provided little information about differences in county obesity rates. These findings describe associations and do not show that fast food restaurants cause obesity rates to increase or decrease.
+
+# Recommendations
+
+Local health departments should consider fast food availability alongside income and other community needs. Its weak association with obesity makes it a limited indicator on its own. These results do not support treating greater fast food availability as beneficial to health.
+
+# Limitations
+
+Obesity rates were modeled estimates, and some variables came from different years. Missing data excluded 15.3% of counties, especially nonmetro counties. Extreme values and unmeasured factors may affect the results. Model fit was assessed only on training data, and county level associations cannot establish individual behavior or causation.
+
+# Ethics, privacy, AI disclosure
+
+The analysis used public county summaries rather than individual records, reducing privacy concerns. No scraping was performed during data preparation. The negative association should not be interpreted as evidence that fast food prevents obesity. AI was briefly used during the proposal phase to find data sources and format markdown.
