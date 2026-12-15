@@ -261,6 +261,6 @@ Local health departments should consider fast food availability alongside income
 
 Obesity rates were modeled estimates, and some variables came from different years. Missing data excluded 15.3% of counties, especially nonmetro counties. Extreme values and unmeasured factors may affect the results. Model fit was assessed only on training data, and county level associations cannot establish individual behavior or causation.
 
-# Ethics and privacy
+# Ethics, privacy, AI disclosure
 
-The analysis used public county summaries rather than individual records, reducing privacy concerns. No scraping was performed during data preparation. The negative association should not be interpreted as evidence that fast food prevents obesity.
+The analysis used public county summaries rather than individual records, reducing privacy concerns. No scraping was performed during data preparation. The negative association should not be interpreted as evidence that fast food prevents obesity. AI was briefly used during the proposal phase to find data sources and format markdown.
